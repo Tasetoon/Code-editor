@@ -1,0 +1,170 @@
+{% extends "layout.html" %}
+{% load static %}
+
+{% block title %}
+    Collaborative Editor
+{% endblock %}
+
+{% block content %}
+    <!-- CodeMirror Resources -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.0/codemirror.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.0/theme/darcula.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.0/codemirror.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.0/mode/python/python.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.0/addon/edit/closebrackets.min.js"></script>
+    
+    <!-- WebSocket -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.0.1/socket.io.js"></script>
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{% static 'css/editor.css' %}">
+    
+    <div class="toolbar">
+        <h1>Collaborative Editor</h1>
+        <div id="user-list"></div>
+    </div>
+    
+    <textarea id="document"># Start coding here...</textarea>
+
+    <script>
+        // Editor setup
+        const editor = CodeMirror.fromTextArea(document.getElementById("document"), {
+            mode: "python",
+            theme: "darcula",
+            lineNumbers: true,
+            indentUnit: 4,
+            autofocus: true,
+            autoCloseBrackets: true
+        });
+
+        // WebSocket and collaboration state
+        let socket;
+        let userId;
+        let userColor;
+        const remoteCursors = {};
+        const userList = document.getElementById('user-list');
+
+        // Initialize WebSocket connection
+        function initWebSocket() {
+            socket = new WebSocket('ws://' + window.location.hostname + ':5000');
+
+            socket.onopen = () => {
+                console.log('WebSocket connected');
+            };
+
+            socket.onmessage = (event) => {
+                const data = JSON.parse(event.data);
+                
+                if (data.type === 'init') {
+                    // First connection setup
+                    userId = data.userId;
+                    userColor = data.userColor;
+                    editor.setValue(data.data);
+                    addUserToList(userId, userColor);
+                }
+                else if (data.type === 'update') {
+                    // Handle content updates
+                    if (data.senderId !== userId) {
+                        const cursor = editor.getCursor();
+                        editor.setValue(data.content);
+                        editor.setCursor(cursor);
+                    }
+                }
+                else if (data.type === 'cursor') {
+                    // Update remote cursors
+                    updateRemoteCursor(data.userId, data.color, data.position);
+                }
+                else if (data.type === 'user_disconnect') {
+                    // Remove disconnected user
+                    removeRemoteCursor(data.userId);
+                }
+            };
+
+            socket.onclose = () => {
+                console.log('WebSocket disconnected');
+            };
+        }
+
+        // Track local changes
+        editor.on("change", (cm, change) => {
+            if (change.origin !== 'setValue') { // Avoid echo
+                socket.send(JSON.stringify({
+                    type: 'update',
+                    content: cm.getValue()
+                }));
+            }
+        });
+
+        // Track cursor movements
+        editor.on("cursorActivity", () => {
+            const cursor = editor.getCursor();
+            socket.send(JSON.stringify({
+                type: 'cursor',
+                position: cursor
+            }));
+        });
+
+        // Remote cursor management
+        function updateRemoteCursor(userId, color, position) {
+            if (!remoteCursors[userId]) {
+                // Create new cursor element
+                const cursorEl = document.createElement('div');
+                cursorEl.className = 'remote-cursor';
+                cursorEl.style.backgroundColor = color;
+                cursorEl.setAttribute('data-user', userId);
+                
+                const label = document.createElement('span');
+                label.className = 'cursor-label';
+                label.textContent = 'User ' + userId.substring(0,4);
+                label.style.backgroundColor = color;
+                cursorEl.appendChild(label);
+                
+                document.querySelector('.CodeMirror').appendChild(cursorEl);
+                remoteCursors[userId] = cursorEl;
+                
+                addUserToList(userId, color);
+            }
+            
+            // Update position
+            const coords = editor.cursorCoords(position);
+            remoteCursors[userId].style.left = coords.left + 'px';
+            remoteCursors[userId].style.top = coords.top + 'px';
+        }
+
+        function removeRemoteCursor(userId) {
+            if (remoteCursors[userId]) {
+                remoteCursors[userId].remove();
+                delete remoteCursors[userId];
+            }
+            removeUserFromList(userId);
+        }
+
+        // User list management
+        function addUserToList(id, color) {
+            if (!document.querySelector(`[data-user-id="${id}"]`)) {
+                const userEl = document.createElement('div');
+                userEl.className = 'user-item';
+                userEl.setAttribute('data-user-id', id);
+                
+                const colorDot = document.createElement('span');
+                colorDot.className = 'user-color';
+                colorDot.style.backgroundColor = color;
+                
+                const userIdText = document.createElement('span');
+                userIdText.textContent = 'User ' + id.substring(0,4);
+                
+                userEl.appendChild(colorDot);
+                userEl.appendChild(userIdText);
+                userList.appendChild(userEl);
+            }
+        }
+
+        function removeUserFromList(id) {
+            const userEl = document.querySelector(`[data-user-id="${id}"]`);
+            if (userEl) userEl.remove();
+        }
+
+        // Initialize everything
+        document.addEventListener('DOMContentLoaded', initWebSocket);
+    </script>
+{% endblock %}

@@ -1,0 +1,49 @@
+{% extends "layout.html" %}
+{% load static %}
+
+{% block title %}
+    Главная страница
+{% endblock title %}
+
+{% block content %}
+<div class="main-container">
+    <div class="centered-content">
+        <img src="{% static 'images/logo.png' %}" alt="Kraken Team Logo" class="logo">
+        <h1 class="tagline">Collaborative code development for team projects</h1>
+
+        {% if user.is_authenticated %}
+            <form method="POST" action="{% url 'create_room' %}">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-primary">
+                    Create room
+                </button>
+            </form>
+
+            {% if user_rooms %}
+            <div class="existing-rooms">
+                <h3>Your Existing Rooms</h3>
+                <div class="room-list">
+                    {% for room in user_rooms %}
+                    <div class="room-item">
+                        <span class="room-id">Room ID: {{ room.room_id }}</span>
+                        <a href="{% url 'room_view' room_id=room.room_id %}" class="btn btn-secondary">
+                            Open Room
+                        </a>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+
+        {% else %}
+            <button class="btn btn-primary" disabled title="Please login to access this feature">
+                Create room
+            </button>
+            <small class="text-muted">(Login required)</small>
+        {% endif %}
+    </div>
+    <footer class="main-footer">
+        <p>Kraken team, 2025</p>
+    </footer>
+</div>
+{% endblock %}

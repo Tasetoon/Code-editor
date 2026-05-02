@@ -1,0 +1,225 @@
+{% extends "layout.html" %}
+{% load static %}
+
+{% block title %}
+    Collaborative Editor
+{% endblock %}
+
+{% block content %}
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.0/codemirror.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.0/theme/darcula.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.0/codemirror.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.0/mode/python/python.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.0/addon/edit/closebrackets.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/clipboard.js/2.0.10/clipboard.min.js"></script>
+    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.0.1/socket.io.js"></script>
+    
+    <link rel="stylesheet" href="{% static 'css/editor.css' %}">
+    
+    <div class="toolbar">
+        <h1>Collaborative Editor</h1>
+        <div id="user-list"></div>
+        <button class="copy-btn" data-clipboard-text="{{ request.build_absolute_uri }}">
+            Copy Room Link
+        </button>
+        <div class="download-options">
+            <span>Download as:</span>
+            <a href="{% url 'download_code_document' room.id 'txt' %}">TXT</a>
+            <a href="{% url 'download_code_document' room.id 'py' %}">Python</a>
+            <a href="{% url 'download_code_document' room.id 'js' %}">JS</a>
+        </div>
+        
+    </div>
+    
+    <form id="csrf-form" style="display:none;">{% csrf_token %}</form>
+    <textarea class="document" name="content" id='document'>Write your code here...</textarea>
+
+    <script>
+        new ClipboardJS('.copy-btn').on('success', function(e) {
+            showFeedback("URL copied!");
+            e.clearSelection();
+        });
+        function showFeedback(message, isWarning = false) {
+            const feedback = document.createElement('div');
+            feedback.textContent = message;
+            feedback.style.position = 'fixed';
+            feedback.style.bottom = '20px';
+            feedback.style.right = '20px';
+            feedback.style.padding = '10px 20px';
+            feedback.style.background = isWarning ? '#ff9800' : '#4CAF50';
+            feedback.style.color = 'white';
+            feedback.style.borderRadius = '4px';
+            feedback.style.zIndex = '1000';
+            
+            document.body.appendChild(feedback);
+            
+            setTimeout(() => {
+                document.body.removeChild(feedback);
+            }, 3000);
+        }
+        const editor = CodeMirror.fromTextArea(document.getElementById("document"), {
+            mode: "python",
+            theme: "darcula",
+            lineNumbers: true,
+            indentUnit: 4,
+            autofocus: false,
+            autoCloseBrackets: true
+        });
+
+        let socket;
+        const remoteCursors = {};
+        const room_id = {{room.id}}
+        const is_owner = {{is_owner}}
+        const userList = document.getElementById('user-list');
+        const current_user = `${{username}}`.slice(1)
+        const user_color = `${{color}}`.slice(1)
+
+        function initWebSocket() {
+            
+            socket = new WebSocket(`ws://194.87.201.208:5000?room_id=${room_id}&username=${current_user}&color=${user_color}`);
+
+            socket.onopen = () => {
+                console.log(`WebSocket connected, room_id: ${room_id},  is_owner: ${is_owner}`);
+                socket.send(JSON.stringify({
+                        type: 'init',
+                        is_owner: is_owner
+                    }));
+                
+            };
+
+            socket.onmessage = (event) => {
+                const data = JSON.parse(event.data);
+                const position = editor.getCursor()
+
+                if (data.room_id === room_id){
+
+                    if (data.type === 'init') {
+                        editor.setValue(data.data);
+                        guests = data.guests
+                        if (guests.length > 0) {
+                            guests.forEach(guest => {
+                               addUserToList(guest.name, guest.color);
+                            });
+                        }
+                        else{
+                            addUserToList(current_user, user_color);
+                        }
+                    }
+                    else if (data.type === 'update') {
+                        update_user = data.update_username
+                        update_color = data.update_color
+                        update_position = {'line': data.update_position.line, 'ch': data.update_position.ch}
+                        
+                        editor.setValue(data.content);
+                        updateRemoteCursor(update_user, update_color, update_position);
+                        
+                        if (update_user === current_user){
+                            editor.setCursor(update_position)
+                        }
+                        else{
+                            editor.setCursor(position)
+                        }
+
+                        
+                        
+                    }
+
+                    else if (data.type === 'user_connect') {
+                        addUserToList(data.userId, data.color);
+                    }
+                    else if (data.type === 'user_disconnect') {
+                        removeRemoteCursor(data.userId);
+                    }
+
+                }
+
+                
+                
+            };
+
+            socket.onclose = () => {
+                console.log('WebSocket disconnected');
+            };
+        }
+
+        editor.on("change", (cm, change) => {
+            if (change.origin !== 'setValue') {
+                const position = cm.getCursor()
+
+                socket.send(JSON.stringify({
+                    type: 'update',
+                    userId: current_user,
+                    user_color: user_color,
+                    content: cm.getValue(),
+                    position: position,
+                }));
+            }
+        });
+
+           
+
+
+        function updateRemoteCursor(userId, color, position) {
+            if (!remoteCursors[userId]) {
+                const cursorEl = document.createElement('div');
+                cursorEl.className = 'remote-cursor';
+                cursorEl.style.backgroundColor = color;
+                cursorEl.setAttribute('data-user', userId);
+                
+                const label = document.createElement('span');
+                label.className = 'cursor-label';
+                label.textContent = userId;
+                label.style.backgroundColor = color;
+                cursorEl.appendChild(label);
+                
+                document.querySelector('.CodeMirror').appendChild(cursorEl);
+                remoteCursors[userId] = cursorEl;
+                addUserToList(userId, color);
+            }
+            
+            remoteCursors[userId].style.left = position.ch*8.8021 + 33 +'px';
+            remoteCursors[userId].style.top = position.line*24 + 4 + 'px';
+            
+        }
+
+        function removeRemoteCursor(userId) {
+            if (remoteCursors[userId]) {
+                remoteCursors[userId].remove();
+                delete remoteCursors[userId];
+            }
+            removeUserFromList(userId);
+        }
+
+        function addUserToList(id, color) {
+            username = current_user === id ? `${id}(you)` : id
+
+
+            if (!document.querySelector(`[data-user-id="${username}"]`)) {
+                const userEl = document.createElement('div');
+                userEl.className = 'user-item';
+                userEl.setAttribute('data-user-id', username);
+                
+                const colorDot = document.createElement('span');
+                colorDot.className = 'user-color';
+                colorDot.style.backgroundColor = color;
+                
+                const userIdText = document.createElement('span');
+
+                userIdText.textContent = username;
+                
+                userEl.appendChild(colorDot);
+                userEl.appendChild(userIdText);
+                userList.appendChild(userEl);
+            }
+        }
+
+        function removeUserFromList(id) {
+            const userEl = document.querySelector(`[data-user-id="${id}"]`);
+            if (userEl) userEl.remove();
+        }
+
+        document.addEventListener('DOMContentLoaded', initWebSocket);
+
+    </script>
+{% endblock %}

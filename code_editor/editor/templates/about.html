@@ -1,0 +1,99 @@
+{% extends "layout.html" %}
+{% load static i18n %}
+
+{% block title %}{% trans "О нас" %}{% endblock %}
+
+{% block content %}
+<link rel="stylesheet" href="{% static 'css/about.css' %}">
+
+<div class="container py-4">
+    <h1 class="text-center mb-4">{% trans "О нашем проекте" %}</h1>
+
+    <div class="about-content card shadow-sm">
+        <div class="card-body">
+            <div class="content-text">
+                <p>{% trans "Мы молодая и амбициозная команда начинающих разработчиков, объединённых страстью к созданию технологических решений. Несмотря на небольшой опыт, мы полны энтузиазма и готовы браться за сложные задачи. Каждый наш проект - это возможность учиться, развиваться и совершенствовать свои навыки." %}</p>
+
+                <p class="mt-3">{% trans "Мы верим, что упорство и командная работа помогают преодолевать любые трудности. Специализируемся на веб-разработке, создавая удобные и функциональные решения для наших пользователей." %}</p>
+
+                <h5 class="mt-4">{% trans "Наши принципы:" %}</h5>
+                <ul class="list-unstyled">
+                    <li>{% trans "Непрерывное обучение и рост" %}</li>
+                    <li>{% trans "Честность и прозрачность" %}</li>
+                    <li>{% trans "Ориентация на потребности пользователя" %}</li>
+                    <li>{% trans "Инновационный подход к решению задач" %}</li>
+                </ul>
+            </div>
+
+            <div class="team-section mt-5">
+                <h3 class="mb-4">{% trans "Наша команда" %}</h3>
+
+                <div class="row">
+                    <div class="col-md-4 mb-4">
+                        <div class="team-card card h-100 shadow">
+                            <div class="card-body text-center">
+                                <h5 class="card-title mb-1">{% trans "Филипп Саргиджян" %}</h5>
+                                <p class="text-muted small">{% trans "Тимлид" %}</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-4 mb-4">
+                        <div class="team-card card h-100 shadow">
+                            <div class="card-body text-center">
+                                <h5 class="card-title mb-1">{% trans "Кошелев Андрей" %}</h5>
+                                <p class="text-muted small">{% trans "Фронтенд" %}</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-4 mb-4">
+                        <div class="team-card card h-100 shadow">
+                            <div class="card-body text-center">
+                                <h5 class="card-title mb-1">{% trans "Зубарев Данила" %}</h5>
+                                <p class="text-muted small">{% trans "Дизайнер" %}</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-4 mb-4">
+                        <div class="team-card card h-100 shadow">
+                            <div class="card-body text-center">
+                                <h5 class="card-title mb-1">{% trans "Кононов Аллен" %}</h5>
+                                <p class="text-muted small">{% trans "Бэкенд" %}</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-4 mb-4">
+                        <div class="team-card card h-100 shadow">
+                            <div class="card-body text-center">
+                                <h5 class="card-title mb-1">{% trans "Гуманов Александр" %}</h5>
+                                <p class="text-muted small">{% trans "Бэкенд" %}</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-4 mb-4">
+                        <div class="team-card card h-100 shadow">
+                            <div class="card-body text-center">
+                                <h5 class="card-title mb-1">{% trans "Ишкин Артём" %}</h5>
+                                <p class="text-muted small">{% trans "Бэкенд" %}</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const teamCards = document.querySelectorAll('.team-card');
+    teamCards.forEach((card, index) => {
+        card.style.setProperty('--order', index);
+    });
+});
+</script>

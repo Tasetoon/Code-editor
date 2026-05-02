@@ -1,0 +1,56 @@
+{% extends "layout.html" %}
+{% load static %}
+
+{% block title %}
+    Вход
+{% endblock title %}
+
+{% block content %}
+<div class="container">
+    <div class="login-form">
+        <h2>Авторизация</h2>
+        
+        <!-- Display non-field errors (e.g., invalid credentials) -->
+        {% if form.non_field_errors %}
+        <div class="alert alert-error">
+            {% for error in form.non_field_errors %}
+                <p>{{ error }}</p>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <!-- Display form errors -->
+        <form method="post">
+            {% csrf_token %}
+            
+            {% for field in form %}
+            <div class="form-group">
+                {{ field.label_tag }}
+                {{ field }}
+                
+                <!-- Field-specific errors -->
+                {% if field.errors %}
+                <div class="field-error">
+                    {% for error in field.errors %}
+                        <small>{{ error }}</small>
+                    {% endfor %}
+                </div>
+                {% endif %}
+                
+                <!-- Help text -->
+                {% if field.help_text %}
+                <div class="help-text">
+                    <small>{{ field.help_text }}</small>
+                </div>
+                {% endif %}
+            </div>
+            {% endfor %}
+            
+            <button type="submit" class="btn btn-primary">Войти</button>
+            <div class="auth-links">
+                <a href="{% url 'register' %}">Регистрация</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

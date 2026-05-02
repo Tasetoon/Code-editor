@@ -1,0 +1,70 @@
+{% extends "layout.html" %}
+{% load static %}
+
+{% block title %}
+    Регистрация
+{% endblock title %}
+
+{% block content %}
+<div class="container">
+    <div class="login-form registration-form">
+        <h2>Регистрация</h2>
+        <form action="/users/register/" method="post">
+            {% csrf_token %}
+            {% if form.non_field_errors %}
+                <div class="alert alert-danger" role="alert">
+                    {% for error in form.non_field_errors %}
+                        <p>{{ error }}</p>
+                    {% endfor %}
+                </div>
+            {% endif %}
+            <div class="form-group">
+                <label for="{{ form.username.id_for_label }}">Логин:</label>
+                {{ form.username }}
+                {% if form.username.errors %}
+                    <ul class="errorlist">
+                        {% for error in form.username.errors %}
+                            <li><small class="text-danger">{{ error }}</small></li>
+                        {% endfor %}
+                    </ul>
+                {% endif %}
+                <small class="form-text text-muted">
+                    Требуется. До 150 символов. Допустимы буквы, цифры и @/./+/-/_.
+                </small>
+            </div>
+            <div class="form-group">
+                <label for="{{ form.password1.id_for_label }}">Пароль:</label>
+                {{ form.password1 }}
+                {% if form.password1.errors %}
+                    <ul class="errorlist">
+                        {% for error in form.password1.errors %}
+                            <li><small class="text-danger">{{ error }}</small></li>
+                        {% endfor %}
+                    </ul>
+                {% endif %}
+                <small class="form-text text-muted">
+                    - Ваш пароль не должен быть слишком похож на другую личную информацию.<br>
+                    - Пароль должен содержать не менее 8 символов.<br>
+                    - Пароль не должен быть часто используемым.<br>
+                    - Пароль не должен состоять только из цифр.
+                </small>
+            </div>
+            <div class="form-group">
+                <label for="{{ form.password2.id_for_label }}">Повторите пароль:</label>
+                {{ form.password2 }}
+                {% if form.password2.errors %}
+                    <ul class="errorlist">
+                        {% for error in form.password2.errors %}
+                            <li><small class="text-danger">{{ error }}</small></li>
+                        {% endfor %}
+                    </ul>
+                {% endif %}
+                <small class="form-text text-muted">
+                    Введите тот же пароль, что и раньше, для подтвержения.
+                </small>
+            </div>
+            <button type="submit" class="btn btn-primary">Зарегистрироваться</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,293 @@
+:root {
+    --bg-color-light: #FFFFFF;
+    --bg-color-dark: #121212;
+    --text-color-light: #000000;
+    --text-color-dark: #FFFFFF;
+    --navbar-bg: #383838;
+}
+body {
+    font-family: Arial, sans-serif;
+    margin: 0;
+    padding: 0;
+    background-color: var(--bg-color-light);
+    color: var(--text-color-light);
+    display: grid;
+    grid-template-areas:
+        "header header"
+        "nav content"
+        "footer footer";
+    grid-template-rows: auto 1fr auto;
+    grid-template-columns: 200px 1fr;
+    min-height: 100vh;
+}
+.navbar {
+    background-color: #383838;
+    color: #FFFFFF;
+    margin-bottom: 0;
+    grid-area: header;
+    position: fixed;
+    width: 100%;
+    z-index: 1000;
+}
+.navbar .nav-link {
+    color: #FFFFFF !important;
+    text-decoration: none;
+    padding: 10px 20px;
+    border-radius: 5px;
+}
+.navbar .nav-link:hover {
+    background-color: transparent;
+}
+.left-nav {
+    position: fixed;
+    top: 60px;
+    left: 0;
+    width: 200px;
+    background-color: #000000;
+    padding: 20px;
+    height: calc(100vh - 60px);
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    z-index: 999;
+}
+.left-nav ul {
+    list-style-type: none;
+    padding: 0;
+    width: 100%;
+}
+.left-nav li {
+    margin-bottom: 10px;
+}
+.left-nav a {
+    text-decoration: none;
+    color: #FFFFFF;
+    font-size: 1.2rem;
+    background-color: #383838;
+    padding: 10px 20px;
+    border-radius: 5px;
+    display: block;
+    width: 100%;
+    text-align: center;
+}
+.main-container {
+    grid-area: content;
+    display: flex;
+    flex-direction: column;
+    min-height: calc(100vh - 60px);
+    padding-top: 60px;
+}
+.centered-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    flex-grow: 1;
+    text-align: center;
+    padding: 20px;
+}
+.main-footer {
+    text-align: center;
+    padding: 10px;
+    grid-area: footer;
+    position: relative;
+    bottom: 0;
+    width: 100%;
+}
+.tagline {
+    font-size: 2rem;
+    color: #000000;
+    margin-top: 20px;
+    margin-bottom: 20px;
+}
+.toggle-theme-button {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    z-index: 1000;
+    background-color: #383838;
+    color: #FFFFFF;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+}
+.toggle-theme-button:hover {
+    background-color: #FFA500;
+    color: #FFFFFF;
+}
+.logo {
+    max-width: 300px;
+    height: auto;
+}
+.login-form {
+    max-width: 400px;
+    margin: 50px auto;
+    padding: 20px;
+    background-color: var(--bg-color-light);
+    border-radius: 5px;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+    text-align: center;
+}
+.registration-form {
+    max-width: 400px;
+    margin: 50px auto;
+    padding: 20px;
+    background-color: var(--bg-color-light);
+    border-radius: 5px;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+    text-align: center;
+}
+.login-form h2,
+.registration-form h2 {
+    text-align: center;
+    margin-bottom: 20px;
+    color: var(--text-color-light);
+}
+.login-form .form-group,
+.registration-form .form-group {
+    margin-bottom: 15px;
+    text-align: left;
+}
+.login-form label,
+.registration-form label {
+    font-weight: bold;
+    color: var(--text-color-light);
+}
+.login-form input,
+.registration-form input {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+}
+.login-form button,
+.registration-form button {
+    width: 100%;
+    padding: 10px;
+    font-size: 1rem;
+    background-color: #383838;
+    border: none;
+    border-radius: 5px;
+    color: #FFFFFF;
+    cursor: pointer;
+}
+.login-form button:hover,
+.registration-form button:hover {
+    background-color: #383838;
+}
+.settings-form {
+    max-width: 500px;
+    margin: 50px auto;
+    padding: 20px;
+    background-color: var(--bg-color-light);
+    border-radius: 5px;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+    text-align: center;
+}
+.settings-form h2 {
+    text-align: center;
+    margin-bottom: 20px;
+    color: var(--text-color-light);
+}
+.settings-form .form-group {
+    margin-bottom: 15px;
+    text-align: left;
+}
+.settings-form label {
+    font-weight: bold;
+    color: var(--text-color-light);
+}
+.settings-form select {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+}
+.settings-form button {
+    width: 100%;
+    padding: 10px;
+    font-size: 1rem;
+    background-color: #383838;
+    border: none;
+    border-radius: 5px;
+    color: #FFFFFF;
+    cursor: pointer;
+}
+.settings-form button:hover {
+    background-color: #FFA500;
+}
+.room-list {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    margin-top: 20px;
+}
+.room-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 15px;
+    background-color: #f8f9fa;
+    border-radius: 5px;
+    width: 100%;
+    max-width: 600px;
+}
+.about-page {
+    padding: 2rem;
+    min-height: calc(100vh - 200px);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+.about-card {
+    background-color: var(--bg-color-light);
+    border: 1px solid var(--text-color-light);
+    transition: all 0.3s ease;
+    max-width: 1000px;
+    width: 100%;
+}
+body.dark .about-card {
+    background-color: var(--bg-color-dark);
+    border-color: var(--text-color-dark);
+}
+.team-member img {
+    filter: grayscale(100%);
+    transition: all 0.3s ease;
+}
+.team-member:hover img {
+    filter: grayscale(0);
+}
+.about-content {
+    line-height: 1.8;
+    font-size: 1.1em;
+}
+@media (max-width: 768px) {
+    body {
+        grid-template-columns: 1fr;
+    }
+    .left-nav {
+        width: 100%;
+        height: auto;
+        position: static;
+        padding: 10px;
+    }
+    .main-container {
+        padding-left: 0;
+        padding-top: 60px;
+    }
+    .logo {
+        max-width: 200px;
+    }
+    .tagline {
+        font-size: 1.5rem;
+    }
+    .about-page {
+        padding: 1rem;
+    }
+    .team-member {
+        margin-bottom: 1.5rem;
+    }
+}
